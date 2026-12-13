@@ -146,6 +146,10 @@ export default {
       if (product.old_slug && product.old_slug === slug) return Response.redirect(`${publicOrigin}/store/${encodeURIComponent(meta.slug)}`, 301);
       return await htmlResponse(request, env, { title: meta.title.includes("|") ? meta.title : `${meta.title} | Ballai`, description: meta.description, url: `${publicOrigin}/store/${encodeURIComponent(meta.slug)}`, image: meta.image });
     }
+    // The old jam-game link predates the separate 3D Second's Thief project.
+    const pagePath = path.replace(/\/$/, "");
+    if (pagePath === "/projects/seconds-thief") return Response.redirect(`${publicOrigin}/projects/countdown${url.search}`, 301);
+
     const pageMeta: Record<string, { title: string; description: string; url: string; image?: string }> = {
       "/projects": { title: "Projects | Ballai Fokt Jeno", description: "Game development, AI anti-cheat research, predictive maintenance, automation, Flutter, and OpenGL projects by Ballai Fokt Jeno.", url: `${publicOrigin}/projects` },
       "/about": { title: "About | Ballai Fokt Jeno", description: "About Ballai Fokt Jeno, a game developer and software engineer building Unity games, tools, mobile apps, graphics projects, and applied AI systems.", url: `${publicOrigin}/about` },
@@ -156,7 +160,8 @@ export default {
       "/projects/countdown": { title: "CountDown | Ballai Fokt Jeno", description: "CountDown is a four-day GMTK 2026 arena survivor based on reverse progression and time pressure.", url: `${publicOrigin}/projects/countdown` },
       "/projects/ai-anticheat": { title: "AI Anti-Cheat Research for CS2 | Ballai Fokt Jeno", description: "An ongoing behavior-based AI anti-cheat research project that analyzes Counter-Strike 2 demos and ranks suspicious actions for human review.", url: `${publicOrigin}/projects/ai-anticheat`, image: `${publicOrigin}/assets/project-ai-anticheat.webp` },
     };
-    if (pageMeta[path]) return await htmlResponse(request, env, { ...pageMeta[path], image: pageMeta[path].image ?? `${publicOrigin}/assets/project-divine-harvest.webp` });
+    const page = pageMeta[pagePath];
+    if (page) return await htmlResponse(request, env, { ...page, image: page.image ?? `${publicOrigin}/assets/project-divine-harvest.webp` });
     return await originResponse(request, url.pathname, url.search);
   },
 };

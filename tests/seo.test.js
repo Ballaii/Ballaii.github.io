@@ -66,6 +66,8 @@ test("portfolio separates CountDown from the other games", () => {
   assert.match(data, /id: "seconds-thief-3d"/);
   assert.match(data, /name: "Second's Thief"/);
   assert.match(data, /upcoming: true/g);
-  assert.match(router, /\/projects\/countdown/);
+  assert.match(router, /const staticPaths = \[.*"\/projects\/countdown"/);
+  assert.doesNotMatch(router, /const staticPaths = \[.*"\/projects\/seconds-thief"/);
+  assert.ok(router.includes('"/projects/seconds-thief") return Response.redirect(`${publicOrigin}/projects/countdown${url.search}`, 301)'));
   assert.match(app, /upcoming-project-art/);
 });
