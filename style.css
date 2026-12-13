@@ -549,6 +549,7 @@ h3 {
 }
 
 .upcoming-project-status {
+  text-transform: uppercase;
   margin-top: 9px;
   padding: 5px 12px;
   border: 1px solid rgba(240, 224, 202, 0.32);
@@ -1047,11 +1048,13 @@ h3 {
 }
 
 .game-detail-media {
+  min-width: 0;
   padding: 12px;
 }
 
 .media-carousel {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 10px;
 }
 
@@ -1112,6 +1115,35 @@ h3 {
   border: 0;
 }
 
+.trailer-preview {
+  position: relative;
+  display: block;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: var(--bg);
+  outline-offset: -3px;
+}
+
+.trailer-preview span {
+  position: absolute;
+  bottom: 5%;
+  left: 3%;
+  padding: 10px 16px;
+  border: 1px solid var(--accent);
+  border-radius: 999px;
+  background: var(--bg);
+  color: var(--text);
+  font-size: 0.9rem;
+  font-weight: 750;
+}
+
+.trailer-preview:is(:hover, :focus-visible) span {
+  background: var(--accent);
+  color: var(--accent-ink);
+}
+
 .media-dots {
   display: grid;
   grid-template-columns: repeat(5, minmax(0, 1fr));
@@ -1158,6 +1190,95 @@ h3 {
   transform: translateY(-1px);
   color: var(--text);
   border-color: rgba(231, 192, 106, 0.42);
+}
+
+.media-dots button[aria-pressed="true"] {
+  opacity: 1;
+  border-color: var(--accent);
+}
+
+.legacy-theme {
+  padding-top: 32px;
+}
+
+.legacy-theme .game-logo-panel {
+  min-height: 0;
+  overflow: hidden;
+  background: var(--bg);
+}
+
+.legacy-theme .game-logo-panel img {
+  width: 100%;
+  max-height: none;
+  aspect-ratio: 63 / 50;
+}
+
+.legacy-theme .game-detail-summary h1 {
+  font-size: 2.25rem;
+  line-height: 1.05;
+  text-wrap: balance;
+}
+
+.legacy-theme .game-detail-summary p,
+.legacy-theme .hero-about p {
+  margin-bottom: 0;
+  color: var(--soft);
+  line-height: 1.55;
+}
+
+.legacy-theme .hero-about p {
+  margin-top: 12px;
+}
+
+.legacy-theme .game-short,
+.legacy-theme .game-meta,
+.legacy-theme .tag-list {
+  order: 1;
+}
+
+.legacy-theme .hero-about h2,
+.legacy-theme .hero-features h2,
+.legacy-theme .play-strip h2 {
+  font-size: 1.55rem;
+  line-height: 1.2;
+}
+
+.legacy-theme .inline-source:hover {
+  text-decoration: underline;
+}
+
+.legacy-theme .media-carousel img {
+  object-fit: contain;
+}
+
+.legacy-theme .media-dots button {
+  min-height: 0;
+  aspect-ratio: 16 / 9;
+}
+
+.legacy-theme .media-dots {
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+}
+
+.legacy-theme .detail-grid {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.legacy-theme .systems-grid {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
+  gap: 24px;
+}
+
+.legacy-theme .tech-note {
+  border: none;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+  padding: 16px 0 0;
+}
+
+.legacy-theme .tech-note p {
+  margin-bottom: 0;
+  color: var(--soft);
 }
 
 .video-frame {
@@ -1990,6 +2111,31 @@ h3 {
 }
 
 @media (max-width: 920px) {
+  .legacy-theme {
+    padding-top: 18px;
+  }
+
+  .legacy-theme .game-detail-media {
+    display: contents;
+  }
+
+  .legacy-theme .media-carousel {
+    order: -2;
+  }
+
+  .legacy-theme .game-detail-summary {
+    order: -1;
+  }
+
+  .legacy-theme .game-logo-panel {
+    display: none;
+  }
+
+  .legacy-theme .hero-about,
+  .legacy-theme .hero-features {
+    margin-top: 0;
+  }
+
   .game-detail-hero,
   .detail-grid,
   .contact-page,
@@ -2101,6 +2247,31 @@ h3 {
 }
 
 @media (max-width: 560px) {
+  .legacy-theme .game-detail-summary h1 {
+    font-size: 2rem;
+  }
+
+  .legacy-theme .game-meta div {
+    grid-template-columns: 84px minmax(0, 1fr);
+  }
+
+  .legacy-theme .media-dots button {
+    aspect-ratio: auto;
+    height: 44px;
+    border-radius: 6px;
+  }
+
+  .legacy-theme .media-dots button span {
+    inset: auto 0 0;
+    padding: 2px 0;
+    font-size: 0.65rem;
+  }
+
+  .trailer-preview span {
+    font-size: 0.8rem;
+    padding: 6px 10px;
+  }
+
   main,
   .nav-shell {
     width: min(100% - 22px, var(--max));

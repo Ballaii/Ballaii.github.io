@@ -122,7 +122,7 @@ function notFound(): Response {
 
 async function sitemap(env: Env): Promise<Response> {
   const products = await publicProducts(env);
-  const staticPaths = ["/", "/projects", "/projects/divine-harvest", "/projects/countdown", "/projects/ai-anticheat", "/store", "/about", "/contact"];
+  const staticPaths = ["/", "/projects", "/projects/divine-harvest", "/projects/divine-harvest-legacy", "/projects/countdown", "/projects/ai-anticheat", "/store", "/about", "/contact"];
   const urls = [...staticPaths.map((path) => `  <url><loc>${publicOrigin}${path}</loc></url>`), ...products.map((product) => `  <url><loc>${publicOrigin}/store/${encodeURIComponent(product.slug)}</loc><lastmod>${escapeXml(new Date(product.updated_at).toISOString())}</lastmod></url>`)];
   return new Response(`<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${urls.join("\n")}\n</urlset>`, { headers: { "Content-Type": "application/xml; charset=utf-8", "Cache-Control": "public, max-age=60, must-revalidate" } });
 }
@@ -152,6 +152,7 @@ export default {
       "/skills": { title: "About | Ballai Fokt Jeno", description: "About Ballai Fokt Jeno and his game development, software engineering, and frontend certifications.", url: `${publicOrigin}/skills` },
       "/contact": { title: "Contact | Ballai Fokt Jeno", description: "Contact Ballai Fokt Jeno for game development, software engineering, web, automation, and AI security work.", url: `${publicOrigin}/contact` },
       "/projects/divine-harvest": { title: "Divine Harvest | Ballai Fokt Jeno", description: "Divine Harvest is a released Unity Metroidvania with at least 2 hours of content.", url: `${publicOrigin}/projects/divine-harvest` },
+      "/projects/divine-harvest-legacy": { title: "Divine Harvest: Legacy | Ballai Fokt Jeno", description: "Return to Ephebor as Commander Sevris in Divine Harvest: Legacy, a standalone 2D Metroidvania. Watch the trailer and download the Windows demo on itch.io.", url: `${publicOrigin}/projects/divine-harvest-legacy`, image: `${publicOrigin}/assets/divine-harvest-legacy-cover.webp` },
       "/projects/countdown": { title: "CountDown | Ballai Fokt Jeno", description: "CountDown is a four-day GMTK 2026 arena survivor based on reverse progression and time pressure.", url: `${publicOrigin}/projects/countdown` },
       "/projects/ai-anticheat": { title: "AI Anti-Cheat Research for CS2 | Ballai Fokt Jeno", description: "An ongoing behavior-based AI anti-cheat research project that analyzes Counter-Strike 2 demos and ranks suspicious actions for human review.", url: `${publicOrigin}/projects/ai-anticheat`, image: `${publicOrigin}/assets/project-ai-anticheat.webp` },
     };

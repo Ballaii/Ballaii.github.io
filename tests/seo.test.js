@@ -1,6 +1,7 @@
-import { readFile } from "node:fs/promises";
+import { access, readFile } from "node:fs/promises";
 import test from "node:test";
 import assert from "node:assert/strict";
+import { divineHarvestLegacy as legacy, pageMeta, projectPageIds, projects, storeItems } from "../src/data.js";
 
 const app = await readFile(new URL("../src/App.jsx", import.meta.url), "utf8");
 const html = await readFile(new URL("../index.html", import.meta.url), "utf8");
@@ -33,7 +34,28 @@ test("edge router protects publication visibility and generates SEO endpoints", 
   assert.match(router, /\/projects\/ai-anticheat/);
 });
 
-test("portfolio separates CountDown from the upcoming games", () => {
+test("Legacy has a distinct demo page, published metadata and local gallery", async () => {
+  const path = "/projects/divine-harvest-legacy";
+  assert.ok(projectPageIds.includes(legacy.id));
+  assert.equal(legacy.id, path.split("/").pop());
+  const project = projects.find(({ id }) => id === legacy.id);
+  assert.equal(project.badge, "Demo available");
+  assert.equal(storeItems.find(({ pageId }) => pageId === legacy.id).title, legacy.title);
+  assert.equal(legacy.actionUrl, "https://ballaii.itch.io/divine-harvest-legacy#download");
+  assert.equal(legacy.trailer, "7wuYvIgRlzI");
+  assert.equal(legacy.screenshots.length, 4);
+  for (const asset of [legacy.logo, legacy.trailerPoster, ...legacy.screenshots.map(({ src }) => src)]) {
+    await access(new URL(`../public/${asset}`, import.meta.url));
+  }
+  const profile = JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);
+  const entry = profile.hasPart.find(({ name }) => name === legacy.title);
+  assert.equal(entry.url, `https://ballai.dev${path}`);
+  assert.equal(entry.image, pageMeta[legacy.id].image);
+  assert.match(router, /const staticPaths = \[.*"\/projects\/divine-harvest-legacy"/);
+  assert.ok(router.includes(pageMeta[legacy.id].title));
+});
+
+test("portfolio separates CountDown from the other games", () => {
   assert.match(data, /name: "CountDown"/);
   assert.match(data, /type: "4 day project"/);
   assert.match(data, /id: "divine-harvest-legacy"/);

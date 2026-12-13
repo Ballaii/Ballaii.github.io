@@ -8,7 +8,8 @@ export const pages = [
   { id: "contact", label: "Contact" },
 ];
 
-export const routeIds = [...pages.map((page) => page.id), "skills", "divine-harvest", "countdown", "ai-anticheat", ...productRouteIds];
+export const projectPageIds = ["divine-harvest", "divine-harvest-legacy", "countdown", "ai-anticheat"];
+export const routeIds = [...pages.map((page) => page.id), "skills", ...projectPageIds, ...productRouteIds];
 
 export const pageMeta = {
   home: {
@@ -30,6 +31,12 @@ export const pageMeta = {
     title: "Divine Harvest | Ballai Fokt Jeno",
     description:
       "Divine Harvest is a released Unity Metroidvania with exploration, boss fights, branching endings, and at least 2 hours of content.",
+  },
+  "divine-harvest-legacy": {
+    title: "Divine Harvest: Legacy | Ballai Fokt Jeno",
+    description:
+      "Return to Ephebor as Commander Sevris in Divine Harvest: Legacy, a standalone 2D Metroidvania. Watch the trailer and download the Windows demo on itch.io.",
+    image: "https://ballai.dev/assets/divine-harvest-legacy-cover.webp",
   },
   countdown: {
     title: "CountDown | Ballai Fokt Jeno",
@@ -72,6 +79,17 @@ export const storeItems = [
     pageId: "divine-harvest",
   },
   {
+    title: "Divine Harvest: Legacy",
+    category: "games",
+    kind: "Windows demo",
+    price: "Name your own price",
+    image: "assets/divine-harvest-legacy-cover.webp",
+    imageAlt: "Commander Sevris on the cover of Divine Harvest: Legacy",
+    text: "Explore Ephebor after the fall of the gods in the introductory demo of this standalone Metroidvania.",
+    tags: ["Windows", "Metroidvania", "Dark fantasy"],
+    pageId: "divine-harvest-legacy",
+  },
+  {
     title: "CountDown",
     category: "games",
     kind: "4 day project",
@@ -110,13 +128,13 @@ export const projects = [
   {
     id: "divine-harvest-legacy",
     name: "Divine Harvest: Legacy",
-    type: "Upcoming action-adventure game",
+    type: "2D Metroidvania in development",
     summary:
-      "Return to Ephebor as Sevris in a standalone follow-up: a free land faces the invading Covenant and a new generation of powerful enemies.",
+      "Return to Ephebor as Commander Sevris and face the Covenant in a standalone follow-up to Divine Harvest. Play the introductory demo on Windows.",
     accent: "legacy",
-    upcoming: true,
-    image: "assets/divine-harvest-legacy.webp",
-    imageAlt: "Divine Harvest: Legacy logo with an ornate purple scythe",
+    badge: "Demo available",
+    image: "assets/divine-harvest-legacy-cover.webp",
+    imageAlt: "Commander Sevris on the cover of Divine Harvest: Legacy",
   },
   {
     id: "seconds-thief-3d",
@@ -306,6 +324,8 @@ export const divineHarvest = {
   actionLabel: "Open itch.io",
   actionUrl: "https://ballaii.itch.io/divine-harvest",
   actionMeta: "Windows download",
+  playTitle: "Play Divine Harvest",
+  playDescription: "Name your own price on itch.io.",
   lead:
     "Explore a dark pixel-art world, unlock movement abilities, fight hand-built bosses, and uncover two endings in an indie Unity Metroidvania.",
   shortDescription:
@@ -382,6 +402,64 @@ export const divineHarvest = {
   requirements: ["OS: Windows", "Build: Downloadable itch.io package", "Storage: 395 MB package"],
 };
 
+export const divineHarvestLegacy = {
+  id: "divine-harvest-legacy",
+  theme: "legacy-theme",
+  title: "Divine Harvest: Legacy",
+  trailer: "7wuYvIgRlzI",
+  trailerPoster: "assets/divine-harvest-legacy-trailer.webp",
+  logo: "assets/divine-harvest-legacy-cover.webp",
+  logoAlt: "Sevris in a hood and mask against the golden skyline of Ephebor",
+  actionLabel: "Get the demo on itch.io",
+  actionUrl: "https://ballaii.itch.io/divine-harvest-legacy#download",
+  actionMeta: "Version 0.1 · ZIP · 421 MB",
+  playTitle: "Play the Windows demo",
+  playDescription: "Name your own price on itch.io.",
+  lead:
+    "You fought to free Ephebor from its gods. Now the Covenant offers order at the price of obedience.",
+  shortDescription:
+    "Return as Commander Sevris in a standalone 2D Metroidvania. You can start here without playing Divine Harvest.",
+  about:
+    "With Mahena gone, the people of Ephebor are rebuilding. Beneath the western shores, an ancient sovereign has awakened. Follow Sevris from sunlit woods into burial chambers and fortresses, finding shortcuts back to places that once seemed out of reach.",
+  originalGame: "divine-harvest",
+  meta: [
+    ["Status", "In development"],
+    ["Developer", "Sablewren Studio"],
+    ["Platform", "Windows"],
+  ],
+  tags: ["Metroidvania", "Dark fantasy", "Single-player"],
+  featuresTitle: "Planned for the full game",
+  features: [
+    "Switch between five weapons, each with its own parry and counterattack.",
+    "Combine Flame, Thunder, Frost and Shadow to trigger elemental reactions.",
+    "Use new abilities to open hidden routes and equip Bound Masks to change how you explore.",
+    "Seek out optional guardians and discover multiple endings.",
+  ],
+  screenshots: [
+    { src: "assets/divine-harvest-legacy-wilderness.webp", alt: "Sevris in the sunlit woods of the Wilderness" },
+    { src: "assets/divine-harvest-legacy-colossus.webp", alt: "Sevris facing the Overgrown Colossus on a stone bridge" },
+    { src: "assets/divine-harvest-legacy-fortress.webp", alt: "A fiery attack on a rocky path beneath red peaks" },
+    { src: "assets/divine-harvest-legacy-chamber.webp", alt: "A beam of light falling on a purple shrine in an underground chamber" },
+  ],
+  technicalIntro:
+    "I first prototyped Legacy as a 3D hack-and-slash game. After wrestling with the camera, I returned to 2D and focused on how each area connects to the next.",
+  systems: [
+    {
+      title: "From models to sprites",
+      text: "My original Aseprite file for Sevris reached 871 frames across 90 animation tags. I started rendering animated 3D models into 2D sprite sheets, then used the same process for NPCs and portraits.",
+    },
+    {
+      title: "Building the cover",
+      text: "I rendered Sevris in Blender and layered the character over scenery from the game in PhotoCraft.",
+    },
+    {
+      title: "Sound and voice",
+      text: "I mixed and mastered sounds from Pixabay for the effects. Timi, Darius and I recorded the voices for the demo.",
+    },
+  ],
+  devlog: "https://ballaii.itch.io/divine-harvest-legacy/devlog/1855606/how-divine-harvest-legacy-was-made",
+};
+
 export const countdown = {
   id: "countdown",
   theme: "countdown-theme",
@@ -393,6 +471,8 @@ export const countdown = {
   actionLabel: "Play now",
   actionUrl: "https://ballaii.itch.io/countdown",
   actionMeta: "Game jam build",
+  playTitle: "CountDown",
+  playDescription: "Four-day GMTK 2026 project, playable on itch.io.",
   lead:
     "Start powerful, lose power as the run escalates, and fight to buy back enough time to stay alive.",
   shortDescription:

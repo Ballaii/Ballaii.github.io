@@ -3,8 +3,10 @@ import {
   antiCheatResearch,
   countdown,
   divineHarvest,
+  divineHarvestLegacy,
   pageMeta,
   pages,
+  projectPageIds,
   projects,
   routeIds,
   skillGroups,
@@ -24,18 +26,17 @@ function assetPath(path) {
 
 function pathForPage(pageId) {
   if (pageId === "home") return "/";
-  if (pageId === "divine-harvest") return "/projects/divine-harvest";
-  if (pageId === "countdown") return "/projects/countdown";
-  if (pageId === "ai-anticheat") return "/projects/ai-anticheat";
+  if (projectPageIds.includes(pageId)) return `/projects/${pageId}`;
   return `/${pageId}`;
 }
 
 function pageIdForPath(pathname) {
   const path = decodeURIComponent(pathname.replace(/\/+$/, "") || "/");
   if (path === "/") return "home";
-  if (path === "/projects/divine-harvest") return "divine-harvest";
-  if (path === "/projects/countdown") return "countdown";
-  if (path === "/projects/ai-anticheat") return "ai-anticheat";
+  if (path.startsWith("/projects/")) {
+    const projectId = path.slice("/projects/".length);
+    if (projectPageIds.includes(projectId)) return projectId;
+  }
   if (path === "/store") return "store";
   if (path.startsWith("/store/")) return `store/${path.slice("/store/".length)}`;
   const pageId = path.slice(1);
@@ -75,6 +76,7 @@ function useHashPage() {
 function goTo(pageId) {
   window.history.pushState(null, "", pathForPage(pageId));
   window.dispatchEvent(new PopStateEvent("popstate"));
+  window.scrollTo({ top: 0, behavior: "instant" });
 }
 
 function InternalLink({ pageId, children, onClick, ...props }) {
@@ -168,7 +170,7 @@ function usePageSeo(pageId, products) {
 }
 
 function Header({ activePage }) {
-  const activeTab = activePage.startsWith("store/") ? "store" : activePage;
+  const activeTab = projectPageIds.includes(activePage) ? "projects" : activePage.startsWith("store/") ? "store" : activePage;
 
   return (
     <header className="site-header">
@@ -578,11 +580,11 @@ function Projects() {
         <div className="project-grid">
           {projects.map((project) => (
             <article className={`project-card ${project.accent} ${project.featured ? "featured" : ""}`} key={project.id}>
-              <div className={`project-graphic${project.upcoming ? " project-graphic-upcoming" : ""}`}>
-                {project.upcoming && project.image ? (
+              <div className={`project-graphic${project.upcoming || project.badge ? " project-graphic-upcoming" : ""}`}>
+                {project.badge && project.image ? (
                   <div className="upcoming-project-art upcoming-project-art--image">
                     <img src={assetPath(project.image)} alt={project.imageAlt} loading="lazy" />
-                    <span className="upcoming-project-status">COMING SOON</span>
+                    <span className="upcoming-project-status">{project.badge}</span>
                   </div>
                 ) : project.image ? (
                   <img
@@ -603,7 +605,7 @@ function Projects() {
                 <p className="project-type">{project.type}</p>
                 <h2>{project.name}</h2>
                 <p>{project.summary}</p>
-                {["divine-harvest", "countdown", "ai-anticheat"].includes(project.id) && (
+                {projectPageIds.includes(project.id) && (
                   <InternalLink className="inline-link" pageId={project.id}>
                     {project.id === "ai-anticheat" ? "Research page" : "Game page"}
                   </InternalLink>
@@ -724,14 +726,14 @@ function AntiCheatPage() {
   );
 }
 
-function VideoFrame({ title, videoId }) {
+function VideoFrame({ title, videoId, autoplay = false }) {
   return (
     <div className="video-frame">
       <iframe
         allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
         allowFullScreen
         loading="lazy"
-        src={`https://www.youtube.com/embed/${videoId}`}
+        src={`https://www.youtube.com/embed/${videoId}${autoplay ? "?autoplay=1" : ""}`}
         title={title}
       />
     </div>
@@ -740,10 +742,12 @@ function VideoFrame({ title, videoId }) {
 
 function MediaCarousel({ game }) {
   const railRef = useRef(null);
+  const [activeSlide, setActiveSlide] = useState(0);
+  const [playTrailer, setPlayTrailer] = useState(false);
   const slides = [
     {
       label: "Trailer",
-      src: `https://img.youtube.com/vi/${game.trailer}/hqdefault.jpg`,
+      src: game.trailerPoster ?? game.logo,
     },
     ...game.screenshots.map((shot, index) => ({
       label: `Screenshot ${index + 1}`,
@@ -753,15 +757,30 @@ function MediaCarousel({ game }) {
 
   const moveToSlide = (index) => {
     const rail = railRef.current;
-    const slide = rail?.children[index];
-    slide?.scrollIntoView({ behavior: "smooth", block: "nearest", inline: "start" });
+    const slide = rail.children[index];
+    rail.scrollTo({ left: slide.offsetLeft - rail.firstElementChild.offsetLeft });
+  };
+
+  const trackSlide = (event) => {
+    const rail = event.currentTarget;
+    const step = rail.children[1].offsetLeft - rail.children[0].offsetLeft;
+    const index = Math.round(rail.scrollLeft / step);
+    setActiveSlide(index);
+    if (index !== 0) setPlayTrailer(false);
   };
 
   return (
     <div className="media-carousel" aria-label={`${game.title} media carousel`}>
-      <div className="media-rail" ref={railRef}>
+      <div className="media-rail" ref={railRef} onScroll={trackSlide}>
         <figure className="media-slide media-video">
-          <VideoFrame title={`${game.title} trailer`} videoId={game.trailer} />
+          {game.trailerPoster && !playTrailer ? (
+            <button type="button" className="trailer-preview" onClick={() => setPlayTrailer(true)} aria-label={`Play ${game.title} trailer`}>
+              <img src={assetPath(game.trailerPoster)} alt="" fetchPriority="high" />
+              <span aria-hidden="true">&#9654; Play trailer</span>
+            </button>
+          ) : (
+            <VideoFrame title={`${game.title} trailer`} videoId={game.trailer} autoplay={playTrailer} />
+          )}
         </figure>
         {game.screenshots.map((shot) => (
           <figure className="media-slide" key={shot.src}>
@@ -771,7 +790,7 @@ function MediaCarousel({ game }) {
       </div>
       <div className="media-dots" aria-label="Media shortcuts">
         {slides.map((slide, index) => (
-          <button key={slide.label} onClick={() => moveToSlide(index)} type="button" aria-label={`Show ${slide.label}`}>
+          <button key={slide.label} onClick={() => moveToSlide(index)} type="button" aria-label={`Show ${slide.label}`} aria-pressed={activeSlide === index}>
             <img src={assetPath(slide.src)} alt="" loading="lazy" />
             {index === 0 && <span>Trailer</span>}
           </button>
@@ -782,8 +801,6 @@ function MediaCarousel({ game }) {
 }
 
 function GamePage({ game }) {
-  const isCountdown = game.id === "countdown";
-
   return (
     <main>
       <section className={`game-detail ${game.theme}`}>
@@ -793,9 +810,12 @@ function GamePage({ game }) {
             <section className="hero-about">
               <h2>About This Game</h2>
               <p>{game.about}</p>
+              {game.originalGame && (
+                <InternalLink className="inline-source" pageId={game.originalGame}>Explore the original Divine Harvest</InternalLink>
+              )}
             </section>
             <section className="hero-features">
-              <h2>Game Features</h2>
+              <h2>{game.featuresTitle ?? "Game Features"}</h2>
               <ul className="feature-list">
                 {game.features.map((feature) => (
                   <li key={feature}>{feature}</li>
@@ -808,7 +828,7 @@ function GamePage({ game }) {
             <div className="game-logo-panel">
               <img src={assetPath(game.logo)} alt={game.logoAlt} />
             </div>
-            <p className="game-kicker">{game.kicker}</p>
+            {game.kicker && <p className="game-kicker">{game.kicker}</p>}
             <h1>{game.title}</h1>
             <p>{game.lead}</p>
             <p className="game-short">{game.shortDescription}</p>
@@ -833,8 +853,8 @@ function GamePage({ game }) {
 
         <section className="play-strip">
           <div>
-            <h2>{isCountdown ? "CountDown" : "Play Divine Harvest"}</h2>
-            <p>{isCountdown ? "Four-day GMTK 2026 project, playable on itch.io." : "Name your own price on itch.io."}</p>
+            <h2>{game.playTitle}</h2>
+            <p>{game.playDescription}</p>
           </div>
           <div className="play-actions">
             <span>{game.actionMeta}</span>
@@ -850,6 +870,9 @@ function GamePage({ game }) {
               <summary>Technical details</summary>
               <div className="tech-details-body">
                 <p>{game.technicalIntro}</p>
+                {game.devlog && (
+                  <a className="inline-source" href={game.devlog} rel="noopener" target="_blank">Read the development log</a>
+                )}
                 <div className="feature-grid systems-grid">
                   {game.systems.map((system) => (
                     <article className="tech-note" key={system.title}>
@@ -862,18 +885,20 @@ function GamePage({ game }) {
             </details>
           </div>
 
-          <aside className="detail-side">
-            <section className="side-panel">
-              <h2>Features</h2>
-              <ul className="side-list">
-                {game.sideFeatures.map((feature) => (
-                  <li key={feature}>{feature}</li>
-                ))}
-              </ul>
-            </section>
-
-            {isCountdown ? <PraisePanel game={game} /> : <RequirementsPanel game={game} />}
-          </aside>
+          {game.sideFeatures && (
+            <aside className="detail-side">
+              <section className="side-panel">
+                <h2>Features</h2>
+                <ul className="side-list">
+                  {game.sideFeatures.map((feature) => (
+                    <li key={feature}>{feature}</li>
+                  ))}
+                </ul>
+              </section>
+              {game.praise && <PraisePanel game={game} />}
+              {game.requirements && <RequirementsPanel game={game} />}
+            </aside>
+          )}
         </section>
       </section>
     </main>
@@ -1044,8 +1069,9 @@ export default function App() {
         home: <Home />,
         projects: <Projects />,
         store: <Store items={commerceCatalog.storeItems} />,
-        "divine-harvest": <GamePage game={divineHarvest} />,
-        countdown: <GamePage game={countdown} />,
+        "divine-harvest": <GamePage key={divineHarvest.id} game={divineHarvest} />,
+        "divine-harvest-legacy": <GamePage key={divineHarvestLegacy.id} game={divineHarvestLegacy} />,
+        countdown: <GamePage key={countdown.id} game={countdown} />,
         "ai-anticheat": <AntiCheatPage />,
         about: <About />,
         skills: <About />,
