@@ -1,5 +1,7 @@
 import { productPageMeta, productRouteIds, storeCatalogItems } from "./storeData.js";
 
+const legacyCover = "assets/divine-harvest-legacy-cover.webp?v=4f320b4";
+
 export const pages = [
   { id: "home", label: "Home" },
   { id: "projects", label: "Projects" },
@@ -36,7 +38,7 @@ export const pageMeta = {
     title: "Divine Harvest: Legacy | Ballai Fokt Jeno",
     description:
       "Return to Ephebor as Commander Sevris in Divine Harvest: Legacy, a standalone 2D Metroidvania. Watch the trailer and download the Windows demo on itch.io.",
-    image: "https://ballai.dev/assets/divine-harvest-legacy-cover.webp",
+    image: `https://ballai.dev/${legacyCover}`,
   },
   countdown: {
     title: "CountDown | Ballai Fokt Jeno",
@@ -83,7 +85,7 @@ export const storeItems = [
     category: "games",
     kind: "Windows demo",
     price: "Name your own price",
-    image: "assets/divine-harvest-legacy-cover.webp",
+    image: legacyCover,
     imageAlt: "Commander Sevris on the cover of Divine Harvest: Legacy",
     text: "Explore Ephebor after the fall of the gods in the introductory demo of this standalone Metroidvania.",
     tags: ["Windows", "Metroidvania", "Dark fantasy"],
@@ -133,7 +135,7 @@ export const projects = [
       "Return to Ephebor as Commander Sevris and face the Covenant in a standalone follow-up to Divine Harvest. Play the introductory demo on Windows.",
     accent: "legacy",
     badge: "Demo available",
-    image: "assets/divine-harvest-legacy-cover.webp",
+    image: legacyCover,
     imageAlt: "Commander Sevris on the cover of Divine Harvest: Legacy",
   },
   {
@@ -408,7 +410,7 @@ export const divineHarvestLegacy = {
   title: "Divine Harvest: Legacy",
   trailer: "7wuYvIgRlzI",
   trailerPoster: "assets/divine-harvest-legacy-trailer.webp",
-  logo: "assets/divine-harvest-legacy-cover.webp",
+  logo: legacyCover,
   logoAlt: "Sevris in a hood and mask against the golden skyline of Ephebor",
   actionLabel: "Get the demo on itch.io",
   actionUrl: "https://ballaii.itch.io/divine-harvest-legacy#download",

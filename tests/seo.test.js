@@ -40,7 +40,11 @@ test("Legacy has a distinct demo page, published metadata and local gallery", as
   assert.equal(legacy.id, path.split("/").pop());
   const project = projects.find(({ id }) => id === legacy.id);
   assert.equal(project.badge, "Demo available");
-  assert.equal(storeItems.find(({ pageId }) => pageId === legacy.id).title, legacy.title);
+  const listing = storeItems.find(({ pageId }) => pageId === legacy.id);
+  assert.equal(listing.title, legacy.title);
+  assert.equal(project.image, legacy.logo);
+  assert.equal(listing.image, legacy.logo);
+  assert.equal(pageMeta[legacy.id].image, `https://ballai.dev/${legacy.logo}`);
   assert.equal(legacy.actionUrl, "https://ballaii.itch.io/divine-harvest-legacy#download");
   assert.equal(legacy.trailer, "7wuYvIgRlzI");
   assert.equal(legacy.screenshots.length, 4);
